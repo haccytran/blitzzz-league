@@ -292,7 +292,7 @@ console.log(`[ENVIRONMENT] Python service URL: ${PYTHON_SERVICE_URL}`);
 // (30-60 seconds) Render answers with a web page instead of data, which used to break the Nerd Data
 // and Power Rankings pages. So: if the answer isn't real data yet, wait a few seconds and ask again.
 async function pythonFetch(url, init) {
-  const maxAttempts = 8;
+  const maxAttempts = 20;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     let response;
     try {

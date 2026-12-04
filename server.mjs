@@ -999,7 +999,9 @@ app.post('/api/leagues/:leagueId/luck-index/:seasonId', async (req, res) => {
     
     console.log('[LUCK INDEX] Request:', { leagueId, espnLeagueId, seasonId, currentWeek });
 
-    const data = await pythonCached(`luck-index_${espnLeagueId}_${seasonId}_${parseInt(currentWeek) || 5}`, fetchLuckIndex(espnLeagueId, seasonId, currentWeek));
+    const nerdMarker = await pythonSaved(`nerdweek_${espnLeagueId}_${seasonId}`);
+const nerdWeek = (nerdMarker && nerdMarker.data && nerdMarker.data.week) || parseInt(currentWeek) || 5;
+const data = await pythonCached(`luck-index_${espnLeagueId}_${seasonId}_${nerdWeek}`, fetchLuckIndex(espnLeagueId, seasonId, nerdWeek));
 
     console.log('[LUCK INDEX] Python response:', data);
     res.json(data);

@@ -367,6 +367,13 @@ const switchLeague = () => {
   onBackToSelection();
 };
 
+// 2026-12-03: a bookmarkable link straight to the Naughty List. Visiting  /#naughtylist  opens the Trophy Case
+// and scrolls down to the Naughty List table (see the scroll effect inside TrophyCaseView).
+const resolveHash = (h) => {
+  if (h === "naughtylist") { window.__scrollToNaughty = true; return "hoodtrophies"; }
+  return h;
+};
+
 const VALID_TABS = [
   "announcements","hoodtrophies","halloffame","activity","weekly","highestscorer","waivers","dues",
   "transactions","drafts","rosters","powerrankings","nerddata","settings","trading","paydues","polls"
@@ -389,7 +396,7 @@ const homepageDefaultTab = () => {
 };
 
   const initialTabFromHash = () => {
-  const h = (window.location.hash || "").replace("#","").trim();
+  const h = resolveHash((window.location.hash || "").replace("#","").trim());
   return VALID_TABS.includes(h) ? h : homepageDefaultTab();
 };
 
@@ -401,12 +408,12 @@ const homepageDefaultTab = () => {
   // specific #hash keeps landing exactly where they asked to go, and this
   // never touches it. Captured once, on mount.
   const wasBareLandingRef = useRef(
-    !VALID_TABS.includes((window.location.hash || "").replace("#","").trim())
+    !VALID_TABS.includes(resolveHash((window.location.hash || "").replace("#","").trim()))
   );
 
     useEffect(() => {
   const onHash = () => {
-    const h = (window.location.hash || "").replace("#","").trim();
+    const h = resolveHash((window.location.hash || "").replace("#","").trim());
     setActive(VALID_TABS.includes(h) ? h : "activity");
   };
   window.addEventListener("hashchange", onHash);
@@ -5792,6 +5799,17 @@ function TrophyCaseView({ espn, config, seasonYear, btnPri, btnSec }) {
 
   const [naughtyLists, setNaughtyLists] = useState({}); // Store naughty lists by week
   const [allNaughtyEntries, setAllNaughtyEntries] = useState([]); // Flattened list
+
+  // 2026-12-03: when the page was opened with /#naughtylist, scroll down to the Naughty List as soon as it has loaded
+  useEffect(() => {
+    if (window.__scrollToNaughty && allNaughtyEntries.length > 0) {
+      const el = document.getElementById("naughty-list");
+      if (el) {
+        window.__scrollToNaughty = false;
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+      }
+    }
+  }, [allNaughtyEntries]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [weeklyTrophies, setWeeklyTrophies] = useState([]);
@@ -7123,7 +7141,7 @@ if (negLeader && negMax > 0) {
 
 {/* Naughty List Section - Single consolidated table */}
       {allNaughtyEntries.length > 0 && (
-        <div style={{ marginTop: 32 }}>
+        <div id="naughty-list" style={{ marginTop: 32 }}>
           <h2 style={{ marginBottom: 16 }}>🎅 Naughty List (Started Inactive Players)</h2>
           
           <div className="card" style={{ padding: 16 }}>
